@@ -24,7 +24,13 @@ openssl req -x509 -newkey rsa:2048 -nodes -keyout root.key -out root.crt -days 3
 openssl req -x509 -newkey rsa:2048 -nodes -keyout root_other.key -out root_other.crt -days 3650 -config root.cnf 2>/dev/null
 # A root with a different name, and a version 1 root (no extensions).
 openssl req -x509 -newkey rsa:2048 -nodes -keyout root_diff.key -out root_diff.crt -days 3650 -subj "/C=ET/O=Other Authority/CN=Other Root CA" -addext "basicConstraints=critical,CA:true" 2>/dev/null
-openssl req -x509 -x509v1 -newkey rsa:2048 -nodes -keyout root_v1.key -out root_v1.crt -days 3650 -subj "/C=ET/O=Old Authority/CN=Old Root CA" 2>/dev/null
+# OpenSSL 3.2+ needs -x509v1. Older OpenSSL and LibreSSL make version 1 when there are no extensions.
+printf '[req]\ndistinguished_name=dn\nprompt=no\n[dn]\nC=ET\nO=Old Authority\nCN=Old Root CA\n' > v1.cnf
+openssl req -x509 -x509v1 -newkey rsa:2048 -nodes -keyout root_v1.key -out root_v1.crt -days 3650 -config v1.cnf 2>/dev/null \
+  || openssl req -x509 -newkey rsa:2048 -nodes -keyout root_v1.key -out root_v1.crt -days 3650 -config v1.cnf 2>/dev/null
+if ! openssl x509 -in root_v1.crt -noout -text | grep -q "Version: 1 "; then
+  echo "Could not make a version 1 test certificate with $(openssl version). Please report this." >&2; exit 1
+fi
 
 cat > int.ext <<'EOF'
 basicConstraints=critical,CA:true,pathlen:0
