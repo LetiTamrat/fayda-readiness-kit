@@ -1,0 +1,9 @@
+node_modules/
+dist/
+package-lock.json
+# The prototype is the reference for Phase 1 and the legacy checker is the parity reference: keep them byte for byte.
+prototype/
+packages/cert-check/test/legacy/
+packages/cert-check/test/certs/
+# Docs are written by hand.
+*.md
