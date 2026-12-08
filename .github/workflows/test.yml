@@ -28,5 +28,18 @@ jobs:
         run: npm run certs
       - run: npm run lint
       - run: npm run format:check
-      - name: Build and test
+      - name: Build and test (packages and web unit tests)
         run: npm test
+      - name: Build the web app
+        run: npm run build -w @fayda-kit/web
+      - name: Install Chromium for end-to-end tests
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests at 390px and 1280px
+        run: npm run e2e -w @fayda-kit/web
+      - name: Keep screenshots and traces
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-e2e-node-${{ matrix.node }}
+          path: apps/web/test-results/
+          retention-days: 14
