@@ -22,3 +22,4 @@ npm test
 ## Building the rest
 
 See `CLAUDE.md` for the full brief and build plan, and `docs/PROMPTS.md` for the prompts to use with Claude Code.
+# fayda-readiness-kit

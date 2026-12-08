@@ -1,13 +1,10 @@
 // Run with: npm test
-// Needs test certificates first: bash scripts/make-test-certs.sh
-const test = require("node:test");
-const assert = require("node:assert");
-const fs = require("fs");
-global.x509 = require("@peculiar/x509");
-x509.cryptoProvider.set(require("crypto").webcrypto);
-const CertCheck = require("../checker.js");
+// Needs test certificates first: npm run certs
+import test from "node:test";
+import assert from "node:assert";
+import { r } from "./helpers.mjs";
+import { CertCheck } from "@fayda-kit/cert-check";
 
-const r = f => fs.readFileSync(__dirname + "/certs/" + f, "utf8");
 const ORG = "Example Trading PLC";
 const titles = res => res.groups.flatMap(g => g.items.filter(i => i[0] !== "pass").map(i => i[1]));
 const run = (input, now) => CertCheck.check(input, now);

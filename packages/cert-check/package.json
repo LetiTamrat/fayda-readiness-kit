@@ -1,0 +1,20 @@
+{
+  "name": "@fayda-kit/cert-check",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Certificate pre-check for Fayda partner registration. Runs in the browser and in Node. Never uploads anything.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "node --test test/run-cases.mjs test/extra-cases.mjs test/parity.mjs"
+  },
+  "dependencies": {
+    "@peculiar/x509": "1.12.3"
+  }
+}

@@ -1,15 +1,12 @@
 // Extra cases that pin down checker behaviour not covered by run-cases.js.
-// Written against the original checker.js before the TypeScript port, so the port can be held to them.
+// Written against the original checker.js (now test/legacy/checker.cjs) before the TypeScript port.
 // Needs test certificates first: npm run certs
-const test = require("node:test");
-const assert = require("node:assert");
-const fs = require("fs");
-global.x509 = require("@peculiar/x509");
-x509.cryptoProvider.set(require("crypto").webcrypto);
-const CertCheck = require("../checker.js");
+import test from "node:test";
+import assert from "node:assert";
+import { r, x509 } from "./helpers.mjs";
+import { CertCheck } from "@fayda-kit/cert-check";
 
 const DAY = 86400000;
-const r = f => fs.readFileSync(__dirname + "/certs/" + f, "utf8");
 const ORG = "Example Trading PLC";
 const run = (input, now) => CertCheck.check(input, now);
 const base = () => ({ root: r("root.crt"), inter: r("int.crt"), leaf: r("leaf_ok.crt"), org: ORG });
