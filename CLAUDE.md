@@ -22,8 +22,8 @@ This is a prototype for the **KAMA 2026 Round 1** innovation programme, challeng
 
 | # | Part | Moves measure | Status |
 |---|------|---------------|--------|
-| 1 | Readiness checklist | 1, 3 | Built (prototype); items are typed data in `packages/checklist` |
-| 2 | Certificate pre-check | 3 | Built (prototype); logic ported to TypeScript in `packages/cert-check`, 35 tests |
+| 1 | Readiness checklist | 1, 3 | Built in `apps/web` (React), with print view and .txt export; items in `packages/checklist` |
+| 2 | Certificate pre-check | 3 | Built in `apps/web` (React), runs only in the browser; logic in `packages/cert-check` |
 | 3 | Sandbox starter kits with "run a test login" | 1 | To build |
 | 4 | AI help desk (English and Amharic) | 4 | To build |
 | 5 | Stage tracker and dashboard | 1, 2 | To build |
@@ -89,14 +89,16 @@ README.md                      short human-facing intro
 docs/PROMPTS.md                the step-by-step prompts for building each phase
 prototype/index.html           working single-file prototype of parts 1 and 2 (published version)
 prototype/template.html        same page before the checker and samples are inlined
-apps/web/, apps/api/           placeholders until Phases 1 and 2
+apps/web/                      React + Vite + TypeScript app: checklist and certificate pre-check (see its README)
+apps/web/e2e/                  Playwright tests at 390px and 1280px
+apps/api/                      placeholder until Phase 2
 packages/cert-check/src/       certificate checking logic in TypeScript (browser and Node)
-packages/cert-check/test/      original 12 cases, 22 extra cases, and a parity test
+packages/cert-check/test/      original 12 cases, 22 extra cases, a parity test, and private-key tests
 packages/cert-check/test/legacy/checker.cjs
                                the original checker.js, unchanged, used only as the parity reference
 packages/checklist/src/        checklist items, groups and organisation types as typed data
 scripts/make-test-certs.sh     makes throwaway test certificates for the tests
-.github/workflows/test.yml     CI: lint, format check, build and test on Node 22 and 24
+.github/workflows/test.yml     CI: lint, format check, build, unit tests and end-to-end tests on Node 22 and 24
 ```
 
 Packages are ESM, built with `tsc -b` into each package's `dist/` (git-ignored). Tests run against the built output.
@@ -126,7 +128,10 @@ Use the same stack as the official sample (React + Node/Express) so FaydaVerse e
 npm install
 npm run certs         # make throwaway test certificates (needs openssl)
 npm run build         # compile the TypeScript packages
-npm test              # build, then run every workspace's tests
+npm run dev           # run the web app at http://localhost:5173
+npm run build:web     # production build of the web app into apps/web/dist
+npm test              # build, then run every workspace's tests (packages and web unit tests)
+npm run e2e           # end-to-end tests of the web app at 390px and 1280px
 npm run lint          # ESLint
 npm run format        # Prettier, rewrite files
 npm run format:check  # Prettier, check only
@@ -154,6 +159,7 @@ Work one phase at a time. At the end of each phase: run all tests, update the st
 - Keep the certificate check fully client-side.
 - Add: print-friendly checklist view, and an export of the checklist status as text.
 - **Done when:** every feature in `prototype/index.html` works in the new app, tested on a 390 px phone width and a 1280 px desktop width.
+- **Status (8 December 2026):** done locally. 79 unit tests and 63 end-to-end tests (both widths) pass. Deliberate differences from the prototype are listed in `apps/web/README.md`.
 
 ### Phase 2: Sandbox starter kits (part 3)
 - One folder per language in `starter-kits/`. Start with Node, then Python, Java (Spring Boot), .NET, PHP (Laravel), Flutter.
