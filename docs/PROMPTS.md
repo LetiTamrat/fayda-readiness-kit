@@ -4,7 +4,7 @@ How to use this file: open the project folder in a terminal, type `claude`, and 
 
 ## Before you start
 
-1. Install Node.js 20 or newer, Git and OpenSSL.
+1. Install Node.js 20.19 or newer (22 or 24 recommended), Git and OpenSSL.
 2. Install Claude Code and sign in.
 3. In the project folder, run:
    ```
@@ -13,7 +13,7 @@ How to use this file: open the project folder in a terminal, type `claude`, and 
    npm run certs
    npm test
    ```
-   You should see `pass 12`. If not, paste the error into Claude Code and ask it to fix the setup.
+   Every test should pass (`fail 0`). If not, paste the error into Claude Code and ask it to fix the setup.
 4. Copy the sandbox credentials from the FaydaPartners portal's Documentation page into a file called `.env` in `starter-kits/node/` when you reach Phase 2. Never paste them into the chat or into code.
 
 ## Prompt 0: Orientation

@@ -22,8 +22,8 @@ This is a prototype for the **KAMA 2026 Round 1** innovation programme, challeng
 
 | # | Part | Moves measure | Status |
 |---|------|---------------|--------|
-| 1 | Readiness checklist | 1, 3 | Built (prototype) |
-| 2 | Certificate pre-check | 3 | Built (prototype + tests) |
+| 1 | Readiness checklist | 1, 3 | Built (prototype); items are typed data in `packages/checklist` |
+| 2 | Certificate pre-check | 3 | Built (prototype); logic ported to TypeScript in `packages/cert-check`, 35 tests |
 | 3 | Sandbox starter kits with "run a test login" | 1 | To build |
 | 4 | AI help desk (English and Amharic) | 4 | To build |
 | 5 | Stage tracker and dashboard | 1, 2 | To build |
@@ -89,10 +89,18 @@ README.md                      short human-facing intro
 docs/PROMPTS.md                the step-by-step prompts for building each phase
 prototype/index.html           working single-file prototype of parts 1 and 2 (published version)
 prototype/template.html        same page before the checker and samples are inlined
-packages/cert-check/checker.js certificate checking logic (browser and Node)
-packages/cert-check/test/      Node tests, 12 cases
+apps/web/, apps/api/           placeholders until Phases 1 and 2
+packages/cert-check/src/       certificate checking logic in TypeScript (browser and Node)
+packages/cert-check/test/      original 12 cases, 22 extra cases, and a parity test
+packages/cert-check/test/legacy/checker.cjs
+                               the original checker.js, unchanged, used only as the parity reference
+packages/checklist/src/        checklist items, groups and organisation types as typed data
 scripts/make-test-certs.sh     makes throwaway test certificates for the tests
+.github/workflows/test.yml     CI: lint, format check, build and test on Node 22 and 24
 ```
+
+Packages are ESM, built with `tsc -b` into each package's `dist/` (git-ignored). Tests run against the built output.
+TypeScript is pinned to 6.0.x because typescript-eslint does not support TypeScript 7 yet.
 
 Target layout once built (create folders as each phase needs them):
 
@@ -116,9 +124,16 @@ Use the same stack as the official sample (React + Node/Express) so FaydaVerse e
 
 ```
 npm install
-npm run certs     # make test certificates (needs openssl)
-npm test          # run the cert-check tests
+npm run certs         # make throwaway test certificates (needs openssl)
+npm run build         # compile the TypeScript packages
+npm test              # build, then run every workspace's tests
+npm run lint          # ESLint
+npm run format        # Prettier, rewrite files
+npm run format:check  # Prettier, check only
+npm run check         # lint, format check and test: what CI runs
 ```
+
+Needs Node.js 20.19 or newer (CI uses 22 and 24).
 
 Add new commands here whenever you add them to package.json.
 
@@ -132,6 +147,7 @@ Work one phase at a time. At the end of each phase: run all tests, update the st
 - Move checklist items into `packages/checklist` as typed data, with a `appliesTo` field (gov, ngo, all) and a `longLead` flag.
 - Add ESLint, Prettier and a GitHub Actions workflow that runs tests.
 - **Done when:** `npm test` passes from the root and CI is green.
+- **Status (8 December 2026):** done locally. 42 tests pass. The CI workflow has not run on GitHub yet because the repo has no remote.
 
 ### Phase 1: Rebuild parts 1 and 2 in the web app
 - Recreate the prototype's checklist and certificate pre-check in `apps/web`, matching its behaviour and design.
