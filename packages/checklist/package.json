@@ -1,0 +1,17 @@
+{
+  "name": "@fayda-kit/checklist",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fayda partner readiness checklist items as typed data, shared by the web app and the API.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "node --test test/items.test.mjs"
+  }
+}
