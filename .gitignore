@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.key
+# Test certificates and keys are throwaway files made by `npm run certs`. Never commit them.
+packages/cert-check/test/certs/

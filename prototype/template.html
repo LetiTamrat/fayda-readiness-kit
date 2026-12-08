@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fayda Partner Readiness Kit</title>
+<meta name="claude:search" content="An independent readiness kit for organisations preparing to register as a Fayda relying party. A checklist tracks every document, contact and setting the partner registration form asks for, and a certificate pre-check tests a pasted SSL certificate chain in the browser for OV type, exact organisation name, version, expiry and signatures. Black and white timetable style with red flags for problems.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, exact, procedural; a form clerk who catches mistakes before the queue.
+   IDEA: a departure board / timetable for an application: each requirement a row, status at the right.
+   PICTURE: the big hanging count of ready items, and the live list of rows that fill as you go.
+   COLOUR and TYPE: white, black, signal red for problems, one grey; Archivo wide 800 for numerals and titles.
+   LAYOUT: thick top rule, strict left edge, wide left column for huge numerals, rows ruled like a timetable. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--rule:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f4f4f4,#181818);--red:#e4002b;--redink:light-dark(#c4001f,#ff4d6a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;border-top:8px solid var(--ink)}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3,.num{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.small{font-size:13px;color:var(--grey)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-bottom:20px}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:0;max-width:66ch;font-size:17px}
+nav.tabs{display:flex;gap:0;border-bottom:3px solid var(--ink);flex-wrap:wrap}
+nav.tabs a{padding:12px 18px;min-height:44px;text-decoration:none;font-weight:700;border:3px solid transparent;border-bottom:0;margin-bottom:-3px}
+nav.tabs a[aria-current=page]{border-color:var(--ink);background:var(--bg)}
+</style>
+<header class="band">
+  <h1>Fayda partner readiness kit</h1>
+  <p>Check every document and certificate before you register on the FaydaPartners portal, so your request is complete the first time.</p>
+  <p class="small">Independent prototype for the KAMA 2026 challenge FaydaVerse 02. Not an official FaydaVerse tool. Requirements taken from the FaydaPartners registration form on 8 December 2026.</p>
+  <nav class="tabs" aria-label="Sections"><a href="#checklist" id="t-checklist">1. Readiness checklist</a><a href="#certificates" id="t-certificates">2. Certificate pre-check</a></nav>
+</header>
+
+<style>
+.view[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.grid.cl aside{order:-1}}
+@media(min-width:901px){aside.sum{position:sticky;top:16px}}
+label.f{display:block;font-weight:700;margin-bottom:6px}
+select,input[type=text]{width:100%;min-height:44px;padding:8px 12px;font-size:16px;border:2px solid var(--ink);background:var(--bg);border-radius:0}
+.grp{margin-top:32px}.grp h2{font-size:22px;padding-bottom:8px;border-bottom:3px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;padding:14px 0;border-bottom:1px solid var(--rule);align-items:center}
+.row h3{font-size:17px;font-stretch:100%;font-weight:700;line-height:1.3}
+.row p{margin:2px 0 0;color:var(--grey);font-size:15px}
+.lead{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:var(--redink);border:1.5px solid currentColor;padding:0 6px;vertical-align:2px}
+.seg{display:flex;border:2px solid var(--ink)}
+.seg button{min-height:40px;min-width:44px;padding:6px 10px;border:0;background:var(--bg);cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[data-v=prog][aria-pressed=true]{background:var(--grey);color:#fff}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.seg button{flex:1}}
+.note{margin-top:16px;padding:12px 14px;border-left:6px solid var(--red);background:var(--soft);font-size:15px}
+aside.sum .num{font-size:clamp(72px,10vw,120px);letter-spacing:-.02em}
+aside.sum .num small{font-size:.38em;color:var(--grey);font-weight:700}
+.bar{height:10px;background:var(--rule);margin:12px 0 4px}.bar i{display:block;height:100%;background:var(--ink);transition:width .3s}
+aside.sum h3{font-size:16px;font-stretch:100%;margin:22px 0 6px}
+aside.sum ul{margin:0;padding-left:18px}aside.sum li{margin:3px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;text-decoration:none}
+.btn.alt{background:var(--bg);color:var(--ink)}
+.after{margin-top:40px;border-top:3px solid var(--ink);padding-top:16px}.after h2{font-size:22px}
+.after ol{padding-left:20px;max-width:70ch}.after li{margin:6px 0}
+</style>
+<main>
+<section class="view band" id="v-checklist" aria-labelledby="t-checklist">
+  <div class="grid cl">
+    <div>
+      <label class="f" for="otype">Your organisation type</label>
+      <select id="otype">
+        <optgroup label="Government entity"><option>Executive Organ</option><option>State Owned Enterprise</option><option>Judicial Organ</option><option>Democratic Institution</option></optgroup>
+        <optgroup label="Non-government entity"><option>Civil Society Organization</option><option selected>Private Company</option><option>Financial Institution</option><option>UN Agencies</option></optgroup>
+      </select>
+      <div id="finote"></div>
+      <div id="list"></div>
+      <div class="after">
+        <h2>After you submit</h2>
+        <ol>
+          <li>The portal checks the full certificate chain and expiry only after you submit. Run the pre-check first to avoid a rejected request.</li>
+          <li>Chat with the FaydaVerse technical team opens once your partner profile is set up.</li>
+          <li>Your OIDC client details appear only after the full onboarding is complete.</li>
+          <li>Support requests through the portal form get a reply within 24 to 48 hours. Email: api_support@id.et. Phone: +251 113 720 006 (Monday to Friday, 8:30 to 17:30).</li>
+        </ol>
+      </div>
+    </div>
+    <aside class="sum" aria-live="polite">
+      <div class="num" id="count">0<small>/0</small></div>
+      <div class="bar"><i id="barfill" style="width:0"></i></div>
+      <div class="small" id="countlbl">items ready</div>
+      <h3>Start these first</h3>
+      <ul id="first"></ul>
+      <h3>Still to do</h3>
+      <p class="small" id="todo" style="margin:0"></p>
+      <p style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copy">Copy summary</button><button class="btn alt" id="reset">Reset</button></p>
+      <p class="small" id="copymsg" role="status"></p>
+      <textarea id="copybox" hidden readonly style="width:100%;height:160px"></textarea>
+    </aside>
+  </div>
+</section>
+
+<style>
+.pastes{display:grid;gap:18px;margin-top:18px}
+.paste .top{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+textarea.pem{width:100%;height:130px;padding:10px;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;border:2px solid var(--ink);background:var(--bg);border-radius:0;resize:vertical}
+.filebtn{font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0}
+.conv{font-size:13px;color:var(--redink);margin-top:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.verdict .num{font-size:clamp(64px,9vw,108px)}
+.verdict .num.bad{color:var(--red)}
+.verdict p{margin:6px 0 0;font-weight:700;font-size:18px}
+.res{margin-top:22px}.res h3{font-size:17px;padding-bottom:6px;border-bottom:3px solid var(--ink)}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.it b{display:block;font-weight:700}.it span.d{color:var(--grey);font-size:14px;overflow-wrap:anywhere}
+.ic{width:24px;height:24px;display:grid;place-items:center;font-weight:800;font-size:14px;border:2px solid var(--ink)}
+.ic.fail{background:var(--red);border-color:var(--red);color:#fff}.ic.warn{border-color:var(--grey);color:var(--grey)}.ic.pass{background:var(--ink);color:var(--bg)}
+.grid.ce{grid-template-areas:"f v" "r v"}.grid.ce>div:first-child{grid-area:f}.grid.ce>aside{grid-area:v}.grid.ce>.ra{grid-area:r}
+@media(max-width:900px){.grid.ce{grid-template-areas:"f" "v" "r"}}
+dl.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:14px 0 0;font-size:14px}dl.facts dt{color:var(--grey)}dl.facts dd{margin:0;overflow-wrap:anywhere}
+</style>
+<section class="view band" id="v-certificates" aria-labelledby="t-certificates" hidden>
+  <div class="grid ce">
+    <div>
+      <label class="f" for="org">Organisation name, exactly as you will type it in the portal</label>
+      <input type="text" id="org" autocomplete="organization" placeholder="Example Trading PLC">
+      <div class="pastes">
+        <div class="paste"><div class="top"><label class="f" for="leaf">Partner/Leaf certificate (OV SSL) *</label><label class="filebtn">Load .crt / .cer file<input type="file" accept=".crt,.cer,.pem,.der" data-for="leaf"></label></div><textarea class="pem" id="leaf" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----"></textarea><div class="conv" id="conv-leaf"></div></div>
+        <div class="paste"><div class="top"><label class="f" for="inter">Intermediate certificate (optional)</label><label class="filebtn">Load file<input type="file" accept=".crt,.cer,.pem,.der" data-for="inter"></label></div><textarea class="pem" id="inter" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----"></textarea><div class="conv" id="conv-inter"></div></div>
+        <div class="paste"><div class="top"><label class="f" for="root">Root CA certificate *</label><label class="filebtn">Load file<input type="file" accept=".crt,.cer,.pem,.der" data-for="root"></label></div><textarea class="pem" id="root" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----"></textarea><div class="conv" id="conv-root"></div></div>
+      </div>
+      <div class="actions"><button class="btn" id="run">Check certificates</button><button class="btn alt" id="s-ok">Try sample: valid</button><button class="btn alt" id="s-bad">Try sample: problems</button><button class="btn alt" id="clear">Clear</button></div>
+      <p class="note">Everything runs in your browser. Nothing is uploaded. Certificates are public, but never paste a private key here or anywhere else.</p>
+    </div>
+    <aside class="sum" aria-live="polite">
+      <div class="verdict" id="verdict"><div class="num">?</div><p>Paste your certificates and press Check.</p><p class="small" style="font-weight:400">The portal's own validator only checks the format. This also checks OV type, the exact organisation name, version 3, expiry, key strength and that each certificate is really signed by the next.</p></div>
+      <div id="facts"></div>
+    </aside>
+    <div id="results" class="ra"></div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@peculiar/x509@1.12.3/build/x509.js"></script>
+<script>
+/*CHECKER*/
+</script>
+<script>
+{
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const GOV = ["Executive Organ","State Owned Enterprise","Judicial Organ","Democratic Institution"];
+const GROUPS = ["Organisation details","Contacts","Documents (PDF, max 10 MB each)","Security certificates","Integration settings"];
+const ITEMS = [
+  {id:"name",g:0,t:"Exact legal organisation name",d:"Must match the Organisation (O) field in your SSL certificate character for character."},
+  {id:"email",g:0,t:"Organisation email"},
+  {id:"regno",g:0,t:"Registration number",ap:"ngo"},
+  {id:"tin",g:0,t:"Tax ID",ap:"ngo"},
+  {id:"legis",g:0,t:"Establishment legislation number",ap:"gov"},
+  {id:"desc",g:0,t:"Organisation description"},
+  {id:"usecase",g:0,t:"Use case for the Fayda system",d:"A short, clear description of why and how you will verify people's identities."},
+  {id:"addr",g:0,t:"Organisation address, city and state"},
+  {id:"legal",g:1,t:"Legal contact person: name and phone"},
+  {id:"tech",g:1,t:"Technical contact person: name, phone and email"},
+  {id:"cr",g:2,t:"Commercial registration",ap:"ngo"},
+  {id:"bl",g:2,t:"Business licence",ap:"ngo"},
+  {id:"insa",g:2,t:"INSA security clearance certificate",d:"Issued by INSA. Required for both government and non-government entities.",lead:1},
+  {id:"ov",g:3,t:"OV SSL certificate from a trusted certificate authority",d:"Organisation Validated, X.509 version 3, PEM text (.crt or .cer). A DV certificate is not enough.",lead:1},
+  {id:"chain",g:3,t:"Root CA certificate, and intermediate if there is one",d:"Ask your certificate authority for the full chain in PEM format."},
+  {id:"pre",g:3,t:"Certificates pass the pre-check",d:"Use tab 2 to test the whole chain before you submit.",link:"#certificates"},
+  {id:"redir",g:4,t:"Redirect URL(s)",d:"Your app's callback address after login. Separate several with commas."},
+  {id:"logo",g:4,t:"Public logo URL",d:"A direct link to the image file itself, not to a web page."},
+  {id:"sandbox",g:4,t:"Test login done in the sandbox",d:"The portal's Documentation page has test credentials and test Fayda numbers for this."}
+];
+const LBL = {no:"Not started",prog:"In progress",yes:"Ready"};
+const KEY = "fayda-ready-v1";
+let S = {type:"Private Company",st:{}};
+try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.st) S = j; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const kind = () => GOV.includes(S.type) ? "gov" : "ngo";
+const items = () => ITEMS.filter(i => !i.ap || i.ap === kind());
+
+function renderList() {
+  $("otype").value = S.type;
+  $("finote").innerHTML = S.type === "Financial Institution" ? '<p class="note">Fayda\'s integration page first asks whether you are an NBE-licensed financial institution. Confirm with FaydaVerse whether that changes your path.</p>' : "";
+  const its = items();
+  $("list").innerHTML = GROUPS.map((g, gi) => {
+    const rows = its.filter(i => i.g === gi);
+    if (!rows.length) return "";
+    return `<div class="grp"><h2>${esc(g)}</h2>${rows.map(i => {
+      const v = S.st[i.id] || "no";
+      return `<div class="row"><div><h3>${esc(i.t)}${i.lead ? '<span class="lead">Long lead time</span>' : ""}</h3>${i.d ? `<p>${esc(i.d)}${i.link ? ` <a href="${i.link}">Open the pre-check</a>` : ""}</p>` : ""}</div>
+      <div class="seg" role="group" aria-label="${esc(i.t)}">${["no","prog","yes"].map(k => `<button type="button" data-id="${i.id}" data-v="${k}" aria-pressed="${v === k}">${LBL[k]}</button>`).join("")}</div></div>`;
+    }).join("")}</div>`;
+  }).join("");
+  renderSum();
+}
+function renderSum() {
+  const its = items(), ready = its.filter(i => S.st[i.id] === "yes"), n = its.length;
+  $("count").innerHTML = `${ready.length}<small>/${n}</small>`;
+  $("barfill").style.width = (ready.length / n * 100) + "%";
+  $("countlbl").textContent = ready.length === n ? "Everything is ready. You can register." : "items ready";
+  const first = its.filter(i => i.lead && S.st[i.id] !== "yes");
+  $("first").innerHTML = first.length ? first.map(i => `<li>${esc(i.t)}${S.st[i.id] === "prog" ? " (in progress)" : ""}</li>`).join("") : "<li>Long-lead items are ready.</li>";
+  const rest = its.filter(i => !i.lead && S.st[i.id] !== "yes");
+  $("todo").textContent = rest.length ? rest.map(i => i.t).join(" · ") : "Nothing else.";
+}
+function summaryText() {
+  const its = items(), by = k => its.filter(i => (S.st[i.id] || "no") === k).map(i => "- " + i.t).join("\n") || "- none";
+  return `Fayda onboarding readiness (${S.type})\nReady ${its.filter(i => S.st[i.id] === "yes").length} of ${its.length}\n\nReady:\n${by("yes")}\n\nIn progress:\n${by("prog")}\n\nNot started:\n${by("no")}`;
+}
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  S.st[b.dataset.id] = b.dataset.v; save();
+  b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderSum();
+});
+$("otype").addEventListener("change", e => { S.type = e.target.value; save(); renderList(); });
+$("reset").addEventListener("click", () => { S.st = {}; save(); renderList(); $("copymsg").textContent = "Checklist cleared."; });
+$("copy").addEventListener("click", async () => {
+  const t = summaryText();
+  try { await navigator.clipboard.writeText(t); $("copymsg").textContent = "Summary copied."; $("copybox").hidden = true; }
+  catch { const b = $("copybox"); b.value = t; b.hidden = false; b.select(); $("copymsg").textContent = "Copy the text below."; }
+});
+
+/* Certificates */
+const SAMPLE = /*SAMPLES*/;
+const toPem = buf => { let s = ""; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return "-----BEGIN CERTIFICATE-----\n" + btoa(s).match(/.{1,64}/g).join("\n") + "\n-----END CERTIFICATE-----"; };
+document.querySelectorAll("input[type=file][data-for]").forEach(inp => inp.addEventListener("change", async () => {
+  const f = inp.files[0], id = inp.dataset.for; if (!f) return;
+  const buf = await f.arrayBuffer(), txt = new TextDecoder().decode(buf);
+  if (/BEGIN CERTIFICATE/.test(txt)) { $(id).value = txt.trim(); $("conv-" + id).textContent = ""; }
+  else { $(id).value = toPem(buf); $("conv-" + id).textContent = "This file was binary (DER). Converted to PEM text above: the portal needs this text version."; }
+  inp.value = "";
+}));
+const ICON = {pass:"✓",warn:"!",fail:"✕"};
+async function runCheck() {
+  if (typeof x509 === "undefined" || typeof CertCheck === "undefined") {
+    $("verdict").innerHTML = '<div class="num bad">!</div><p>The certificate library did not load. Check your connection and reload the page.</p>'; return;
+  }
+  $("verdict").innerHTML = '<div class="num">…</div><p>Checking</p>';
+  const r = await CertCheck.check({ root: $("root").value, inter: $("inter").value, leaf: $("leaf").value, org: $("org").value });
+  const v = r.fails ? `<div class="num bad">${r.fails}</div><p>${r.fails === 1 ? "problem" : "problems"} to fix before you submit${r.warns ? `, plus ${r.warns} to confirm` : ""}.</p>`
+    : r.warns ? `<div class="num">${r.warns}</div><p>No problems. ${r.warns === 1 ? "One thing" : r.warns + " things"} to confirm.</p>`
+    : `<div class="num">✓</div><p>Ready to submit. Every check passed.</p>`;
+  $("verdict").innerHTML = v;
+  const L = r.info.leaf;
+  $("facts").innerHTML = L ? `<dl class="facts"><dt>Organisation (O)</dt><dd>${esc(L.o || "none")}</dd><dt>Common name</dt><dd>${esc(L.cn || "none")}</dd><dt>Validation type</dt><dd>${esc(L.type)}</dd><dt>Valid</dt><dd>${esc(L.from)} to ${esc(L.to)}</dd><dt>Issued by</dt><dd>${esc(L.issuer)}</dd></dl>` : "";
+  if (matchMedia("(max-width:900px)").matches) $("verdict").scrollIntoView({behavior:"smooth",block:"start"});
+  $("results").innerHTML = r.groups.map(g => `<div class="res"><h3>${esc(g.label)}</h3>${g.items.map(([s, t, d]) => `<div class="it"><span class="ic ${s}" aria-label="${s}">${ICON[s]}</span><div><b>${esc(t)}</b>${d ? `<span class="d">${esc(d)}</span>` : ""}</div></div>`).join("")}</div>`).join("");
+}
+const fill = (o, l) => { $("org").value = o; $("leaf").value = l; $("inter").value = SAMPLE.inter; $("root").value = SAMPLE.root; ["leaf","inter","root"].forEach(i => $("conv-" + i).textContent = ""); runCheck(); };
+$("run").addEventListener("click", runCheck);
+$("s-ok").addEventListener("click", () => fill("Example Trading PLC", SAMPLE.ok));
+$("s-bad").addEventListener("click", () => fill("Example Trading P.L.C.", SAMPLE.dv));
+$("clear").addEventListener("click", () => { ["org","leaf","inter","root"].forEach(i => $(i).value = ""); ["leaf","inter","root"].forEach(i => $("conv-" + i).textContent = ""); $("results").innerHTML = ""; $("facts").innerHTML = ""; $("verdict").innerHTML = '<div class="num">?</div><p>Paste your certificates and press Check.</p>'; });
+
+/* Routing */
+function route() {
+  const v = location.hash === "#certificates" ? "certificates" : "checklist";
+  ["checklist","certificates"].forEach(k => { $("v-" + k).hidden = k !== v; $("t-" + k).toggleAttribute("aria-current", k === v); if (k === v) $("t-" + k).setAttribute("aria-current", "page"); });
+}
+window.addEventListener("hashchange", route);
+renderList(); route();
+}
+</script>
+</body>
+</html>
