@@ -5,7 +5,7 @@
   "description": "Independent onboarding readiness tools for Fayda relying parties (KAMA 2026, FaydaVerse 02 challenge prototype)",
   "scripts": {
     "certs": "bash scripts/make-test-certs.sh",
-    "test": "node --test packages/cert-check/test/run-cases.js"
+    "test": "node --test packages/cert-check/test/run-cases.js packages/cert-check/test/extra-cases.js"
   },
   "dependencies": {
     "@peculiar/x509": "1.12.3"
