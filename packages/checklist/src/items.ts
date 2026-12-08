@@ -87,7 +87,13 @@ export const ITEMS: readonly ChecklistItem[] = [
     appliesTo: "all",
     longLead: false,
   },
-  { id: "addr", group: "organisation", title: "Organisation address, city and state", appliesTo: "all", longLead: false },
+  {
+    id: "addr",
+    group: "organisation",
+    title: "Organisation address, city and state",
+    appliesTo: "all",
+    longLead: false,
+  },
   { id: "legal", group: "contacts", title: "Legal contact person: name and phone", appliesTo: "all", longLead: false },
   {
     id: "tech",

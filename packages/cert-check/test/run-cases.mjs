@@ -6,13 +6,14 @@ import { r } from "./helpers.mjs";
 import { CertCheck } from "@fayda-kit/cert-check";
 
 const ORG = "Example Trading PLC";
-const titles = res => res.groups.flatMap(g => g.items.filter(i => i[0] !== "pass").map(i => i[1]));
+const titles = (res) => res.groups.flatMap((g) => g.items.filter((i) => i[0] !== "pass").map((i) => i[1]));
 const run = (input, now) => CertCheck.check(input, now);
 const base = () => ({ root: r("root.crt"), inter: r("int.crt"), leaf: r("leaf_ok.crt"), org: ORG });
 
 test("valid chain passes with no problems", async () => {
   const res = await run(base());
-  assert.equal(res.fails, 0); assert.equal(res.warns, 0);
+  assert.equal(res.fails, 0);
+  assert.equal(res.warns, 0);
   assert.equal(res.info.leaf.type, "OV");
 });
 test("name differing only in punctuation is flagged as a small difference", async () => {
@@ -42,7 +43,7 @@ test("self-signed partner certificate fails", async () => {
 });
 test("missing intermediate breaks the chain", async () => {
   const res = await run({ ...base(), inter: "" });
-  assert.ok(titles(res).some(t => t.startsWith("Partner certificate was not issued by this Root CA")));
+  assert.ok(titles(res).some((t) => t.startsWith("Partner certificate was not issued by this Root CA")));
 });
 test("root from another chain fails the signature check", async () => {
   const res = await run({ ...base(), root: r("root_other.crt") });

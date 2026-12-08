@@ -14,7 +14,10 @@ const literal = (name) => {
 const P_GOV = literal("GOV");
 const P_GROUPS = literal("GROUPS");
 const P_ITEMS = literal("ITEMS");
-const P_OPTIONS = [...html.matchAll(/<option( selected)?>([^<]+)<\/option>/g)].map((m) => ({ label: m[2], selected: !!m[1] }));
+const P_OPTIONS = [...html.matchAll(/<option( selected)?>([^<]+)<\/option>/g)].map((m) => ({
+  label: m[2],
+  selected: !!m[1],
+}));
 
 test("matches the prototype item for item", () => {
   assert.equal(ITEMS.length, P_ITEMS.length);
@@ -31,9 +34,18 @@ test("matches the prototype item for item", () => {
 });
 
 test("groups and organisation types match the prototype", () => {
-  assert.deepEqual(GROUPS.map((g) => g.title), P_GROUPS);
-  assert.deepEqual(ORG_TYPES.map((t) => t.label), P_OPTIONS.map((o) => o.label));
-  assert.deepEqual(ORG_TYPES.filter((t) => t.kind === "gov").map((t) => t.label), P_GOV);
+  assert.deepEqual(
+    GROUPS.map((g) => g.title),
+    P_GROUPS,
+  );
+  assert.deepEqual(
+    ORG_TYPES.map((t) => t.label),
+    P_OPTIONS.map((o) => o.label),
+  );
+  assert.deepEqual(
+    ORG_TYPES.filter((t) => t.kind === "gov").map((t) => t.label),
+    P_GOV,
+  );
   assert.equal(DEFAULT_ORG_TYPE, P_OPTIONS.find((o) => o.selected).label);
 });
 
@@ -50,13 +62,23 @@ test("unknown organisation type is treated as non-government, as in the prototyp
 
 test("ids are unique and every item has a known group", () => {
   assert.equal(new Set(ITEMS.map((i) => i.id)).size, ITEMS.length);
-  for (const i of ITEMS) assert.ok(GROUPS.some((g) => g.id === i.group), i.id);
+  for (const i of ITEMS)
+    assert.ok(
+      GROUPS.some((g) => g.id === i.group),
+      i.id,
+    );
 });
 
 test("long-lead items are INSA clearance and the OV certificate", () => {
-  assert.deepEqual(ITEMS.filter((i) => i.longLead).map((i) => i.id), ["insa", "ov"]);
+  assert.deepEqual(
+    ITEMS.filter((i) => i.longLead).map((i) => i.id),
+    ["insa", "ov"],
+  );
 });
 
 test("only the financial institution type carries a note", () => {
-  assert.deepEqual(ORG_TYPES.filter((t) => t.note).map((t) => t.label), ["Financial Institution"]);
+  assert.deepEqual(
+    ORG_TYPES.filter((t) => t.note).map((t) => t.label),
+    ["Financial Institution"],
+  );
 });

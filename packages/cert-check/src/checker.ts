@@ -155,7 +155,11 @@ async function common(box: Box, now: Date, { mustBeCA }: { mustBeCA: boolean }):
   it.push(
     v === 3
       ? ["pass", "X.509 version 3", ""]
-      : ["fail", "Not X.509 version 3", `This certificate is version ${v || "unknown"}. FaydaVerse requires version 3.`],
+      : [
+          "fail",
+          "Not X.509 version 3",
+          `This certificate is version ${v || "unknown"}. FaydaVerse requires version 3.`,
+        ],
   );
   const days = Math.floor((c.notAfter.getTime() - now.getTime()) / DAY);
   if (now < c.notBefore) it.push(["fail", "Not valid yet", `Valid from ${fmt(c.notBefore)}.`]);
@@ -166,7 +170,11 @@ async function common(box: Box, now: Date, { mustBeCA }: { mustBeCA: boolean }):
   const hash = c.signatureAlgorithm?.hash as { name?: string } | string | undefined;
   const h = ((typeof hash === "object" && hash?.name) || "").toUpperCase();
   if (/SHA-?1$|MD5/.test(h))
-    it.push(["fail", "Weak signature algorithm", `Signed with ${h}. Use a certificate signed with SHA-256 or stronger.`]);
+    it.push([
+      "fail",
+      "Weak signature algorithm",
+      `Signed with ${h}. Use a certificate signed with SHA-256 or stronger.`,
+    ]);
   const bc = c.getExtension(x509.BasicConstraintsExtension);
   const isCA = !!(bc && bc.ca);
   if (mustBeCA && !isCA)
@@ -338,7 +346,11 @@ export async function check({ root, inter, leaf, org }: CheckInput, now: Date = 
         `Issuer on the intermediate: ${I.cert.issuer}. Subject of the root: ${R.cert.subject}.`,
       ]);
     else if (!(await signedBy(I.cert, R.cert)))
-      chain.items.push(["fail", "Signature check failed: Intermediate → Root", "Names match but the signature does not."]);
+      chain.items.push([
+        "fail",
+        "Signature check failed: Intermediate → Root",
+        "Names match but the signature does not.",
+      ]);
     else chain.items.push(["pass", "Intermediate is signed by the Root CA", ""]);
   }
   if (L.cert && R.cert && I.cert && L.cert.notAfter > I.cert.notAfter)

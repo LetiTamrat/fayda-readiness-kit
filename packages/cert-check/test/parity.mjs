@@ -48,14 +48,31 @@ const ODD = [
 ];
 const LEAVES = [
   ...[
-    "leaf_ok", "leaf_dv", "leaf_sha1", "leaf_ev", "leaf_iv", "leaf_nopol", "leaf_long", "leaf_short",
-    "leaf_selfsigned", "int", "root",
+    "leaf_ok",
+    "leaf_dv",
+    "leaf_sha1",
+    "leaf_ev",
+    "leaf_iv",
+    "leaf_nopol",
+    "leaf_long",
+    "leaf_short",
+    "leaf_selfsigned",
+    "int",
+    "root",
   ].map((f) => r(f + ".crt")),
   r("leaf_ok.crt") + "\n" + r("int.crt"),
   ...ODD,
 ];
 const INTERS = ["", r("int.crt"), r("root.crt"), r("leaf_ok.crt"), "hello"];
-const ROOTS = ["", r("root.crt"), r("root_other.crt"), r("root_diff.crt"), r("root_v1.crt"), r("int.crt"), r("leaf_ok.crt")];
+const ROOTS = [
+  "",
+  r("root.crt"),
+  r("root_other.crt"),
+  r("root_diff.crt"),
+  r("root_v1.crt"),
+  r("int.crt"),
+  r("leaf_ok.crt"),
+];
 const ORGS = ["Example Trading PLC", "example trading p.l.c.", "", "Another Company"];
 
 test("TypeScript port matches the original checker on every combination", async () => {
@@ -76,7 +93,16 @@ test("TypeScript port matches the original checker on every combination", async 
             try {
               assert.deepStrictEqual(b, a);
             } catch {
-              if (mismatches.length < 5) mismatches.push({ leaf: leaf.slice(0, 40), inter: inter.slice(0, 40), root: root.slice(0, 40), org, now, a, b });
+              if (mismatches.length < 5)
+                mismatches.push({
+                  leaf: leaf.slice(0, 40),
+                  inter: inter.slice(0, 40),
+                  root: root.slice(0, 40),
+                  org,
+                  now,
+                  a,
+                  b,
+                });
             }
           }
       }
