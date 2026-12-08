@@ -1,0 +1,518 @@
+/* Copied from prototype/template.html ("Swiss timetable" design). Changes from the prototype are marked CHANGED or NEW.
+   VOICE: plain, exact, procedural; a form clerk who catches mistakes before the queue.
+   IDEA: a departure board / timetable for an application: each requirement a row, status at the right.
+   COLOUR and TYPE: white, black, signal red for problems, one grey; Archivo wide 800 for numerals and titles.
+   LAYOUT: thick top rule, strict left edge, wide left column for huge numerals, rows ruled like a timetable. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #0e0e0e);
+  --ink: light-dark(#111, #f2f2f2);
+  --grey: light-dark(#6b6b6b, #9a9a9a);
+  --rule: light-dark(#d9d9d9, #2c2c2c);
+  --soft: light-dark(#f4f4f4, #181818);
+  --red: #e4002b;
+  --redink: light-dark(#c4001f, #ff4d6a);
+  /* CHANGED: the font is served from this site, not Google Fonts, so the page makes no third-party requests. */
+  --font: "Archivo Variable", Archivo, system-ui, sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--font);
+  overflow-x: clip;
+  border-top: 8px solid var(--ink);
+}
+.band {
+  padding: clamp(24px, 4vw, 48px) max(5vw, 16px);
+  max-width: 1240px;
+  margin: 0 auto;
+}
+h1,
+h2,
+h3,
+.num {
+  font-family: var(--font);
+  font-stretch: 112%;
+  font-weight: 800;
+  line-height: 1.05;
+  margin: 0;
+  text-wrap: balance;
+}
+a {
+  color: inherit;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+.small {
+  font-size: 13px;
+  color: var(--grey);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* NEW: text for screen readers only. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Header */
+header.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding-bottom: 20px;
+}
+header h1 {
+  font-size: clamp(32px, 5vw, 48px);
+}
+header p {
+  margin: 0;
+  max-width: 66ch;
+  font-size: 17px;
+}
+nav.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 3px solid var(--ink);
+  flex-wrap: wrap;
+}
+nav.tabs a {
+  padding: 12px 18px;
+  min-height: 44px;
+  text-decoration: none;
+  font-weight: 700;
+  border: 3px solid transparent;
+  border-bottom: 0;
+  margin-bottom: -3px;
+}
+nav.tabs a[aria-current="page"] {
+  border-color: var(--ink);
+  background: var(--bg);
+}
+
+/* Checklist */
+.view[hidden] {
+  display: none;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid.cl aside {
+    order: -1;
+  }
+}
+@media (min-width: 901px) {
+  aside.sum {
+    position: sticky;
+    top: 16px;
+  }
+}
+label.f {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+select,
+input[type="text"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 16px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  border-radius: 0;
+}
+.grp {
+  margin-top: 32px;
+}
+.grp h2 {
+  font-size: 22px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--ink);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: center;
+}
+.row h3 {
+  font-size: 17px;
+  font-stretch: 100%;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.row p {
+  margin: 2px 0 0;
+  color: var(--grey);
+  font-size: 15px;
+}
+.lead {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--redink);
+  border: 1.5px solid currentColor;
+  padding: 0 6px;
+  vertical-align: 2px;
+}
+.seg {
+  display: flex;
+  border: 2px solid var(--ink);
+}
+.seg button {
+  /* CHANGED: 44px (was 40px) to meet the 44px minimum tap target. */
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 10px;
+  border: 0;
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.seg button + button {
+  border-left: 2px solid var(--ink);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.seg button[data-v="prog"][aria-pressed="true"] {
+  background: var(--grey);
+  color: #fff;
+}
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .seg button {
+    flex: 1;
+  }
+}
+.note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-left: 6px solid var(--red);
+  background: var(--soft);
+  font-size: 15px;
+}
+aside.sum .num {
+  font-size: clamp(72px, 10vw, 120px);
+  letter-spacing: -0.02em;
+}
+aside.sum .num small {
+  font-size: 0.38em;
+  color: var(--grey);
+  font-weight: 700;
+}
+.bar {
+  height: 10px;
+  background: var(--rule);
+  margin: 12px 0 4px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transition: width 0.3s;
+}
+aside.sum h3 {
+  font-size: 16px;
+  font-stretch: 100%;
+  margin: 22px 0 6px;
+}
+aside.sum ul {
+  margin: 0;
+  padding-left: 18px;
+}
+aside.sum li {
+  margin: 3px 0;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn.alt {
+  background: var(--bg);
+  color: var(--ink);
+}
+.btnrow {
+  margin-top: 18px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.after {
+  margin-top: 40px;
+  border-top: 3px solid var(--ink);
+  padding-top: 16px;
+}
+.after h2 {
+  font-size: 22px;
+}
+.after ol {
+  padding-left: 20px;
+  max-width: 70ch;
+}
+.after li {
+  margin: 6px 0;
+}
+.copybox {
+  width: 100%;
+  height: 160px;
+}
+/* NEW: status as words, only shown when printing. */
+.pstatus,
+.printonly {
+  display: none;
+}
+
+/* Certificate pre-check */
+.pastes {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+.paste .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+textarea.pem {
+  width: 100%;
+  height: 130px;
+  padding: 10px;
+  font:
+    13px/1.4 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  border-radius: 0;
+  resize: vertical;
+}
+.filebtn {
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.filebtn input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+/* NEW: the hidden file input still gets a visible focus outline, on its label. */
+.filebtn:focus-within {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+.conv {
+  font-size: 13px;
+  color: var(--redink);
+  margin-top: 4px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.verdict .num {
+  font-size: clamp(64px, 9vw, 108px);
+}
+.verdict .num.bad {
+  color: var(--red);
+}
+.verdict p {
+  margin: 6px 0 0;
+  font-weight: 700;
+  font-size: 18px;
+}
+.verdict p.small {
+  font-weight: 400;
+}
+.res {
+  margin-top: 22px;
+}
+.res h3 {
+  font-size: 17px;
+  padding-bottom: 6px;
+  border-bottom: 3px solid var(--ink);
+}
+.it {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.it b {
+  display: block;
+  font-weight: 700;
+}
+.it span.d {
+  color: var(--grey);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.ic {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 14px;
+  border: 2px solid var(--ink);
+}
+.ic.fail {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.ic.warn {
+  border-color: var(--grey);
+  color: var(--grey);
+}
+.ic.pass {
+  background: var(--ink);
+  color: var(--bg);
+}
+.grid.ce {
+  grid-template-areas: "f v" "r v";
+}
+.grid.ce > div:first-child {
+  grid-area: f;
+}
+.grid.ce > aside {
+  grid-area: v;
+}
+.grid.ce > .ra {
+  grid-area: r;
+}
+@media (max-width: 900px) {
+  .grid.ce {
+    grid-template-areas: "f" "v" "r";
+  }
+}
+dl.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 14px 0 0;
+  font-size: 14px;
+}
+dl.facts dt {
+  color: var(--grey);
+}
+dl.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* NEW: print-friendly checklist. Black on white, statuses as words, no buttons or tabs. */
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  body {
+    background: #fff;
+    color: #000;
+    border-top-width: 4px;
+  }
+  .band {
+    padding: 12px 0;
+  }
+  nav.tabs,
+  .seg,
+  .noprint,
+  #v-certificates {
+    display: none !important;
+  }
+  .printonly {
+    display: block;
+  }
+  .pstatus {
+    display: block;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .grid {
+    display: block;
+  }
+  aside.sum {
+    position: static;
+    margin-bottom: 12px;
+  }
+  aside.sum .num {
+    font-size: 48px;
+  }
+  .row {
+    break-inside: avoid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .grp h2 {
+    break-after: avoid;
+  }
+  a[href^="#"] {
+    text-decoration: none;
+  }
+}

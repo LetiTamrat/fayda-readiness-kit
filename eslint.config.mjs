@@ -4,12 +4,26 @@ import tseslint from "typescript-eslint";
 import globals from "globals";
 
 export default tseslint.config(
-  { ignores: ["**/node_modules/", "**/dist/", "prototype/", "packages/cert-check/test/legacy/", "**/test/certs/"] },
+  {
+    ignores: [
+      "**/node_modules/",
+      "**/dist/",
+      "prototype/",
+      "packages/cert-check/test/legacy/",
+      "**/test/certs/",
+      "**/test-results/",
+      "**/playwright-report/",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["**/*.ts"],
+    files: ["**/*.ts", "**/*.tsx"],
     languageOptions: { globals: { ...globals.browser } },
+  },
+  {
+    files: ["apps/web/e2e/**", "apps/web/*.config.ts"],
+    languageOptions: { globals: { ...globals.node } },
   },
   {
     files: ["**/*.mjs", "**/*.js"],

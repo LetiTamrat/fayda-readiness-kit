@@ -13,10 +13,13 @@
   "scripts": {
     "certs": "bash scripts/make-test-certs.sh",
     "build": "tsc -b",
+    "dev": "npm run build && npm run dev -w @fayda-kit/web",
+    "build:web": "npm run build && npm run build -w @fayda-kit/web",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run build && npm test --workspaces --if-present",
+    "e2e": "npm run build && npm run e2e -w @fayda-kit/web",
     "check": "npm run lint && npm run format:check && npm test"
   },
   "devDependencies": {

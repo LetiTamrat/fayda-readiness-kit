@@ -1,5 +1,7 @@
 node_modules/
 dist/
+test-results/
+playwright-report/
 package-lock.json
 # The prototype is the reference for Phase 1 and the legacy checker is the parity reference: keep them byte for byte.
 prototype/
