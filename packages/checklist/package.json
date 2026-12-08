@@ -17,6 +17,6 @@
   ],
   "scripts": {
     "build": "tsc -b",
-    "test": "node --test test/items.test.mjs"
+    "test": "node --test test/items.test.mjs test/progress.test.mjs"
   }
 }
