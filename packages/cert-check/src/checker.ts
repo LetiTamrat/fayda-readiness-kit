@@ -2,6 +2,7 @@
 // Runs entirely on the user's device (browser or Node). It never uploads or sends anything.
 // Ported from the original checker.js with identical behaviour; test/parity.mjs compares the two.
 import * as x509 from "@peculiar/x509";
+import { findPrivateKey } from "./secrets.js";
 
 export type Status = "pass" | "warn" | "fail";
 /** One result row: [status, title, detail]. Detail may be an empty string. */
@@ -101,9 +102,19 @@ function parseBox(label: string, text: string, required: boolean): Box {
     return out;
   }
   const bl = blocks(t);
+  const privateKey = findPrivateKey(t);
+  // A private key next to a certificate: refuse the whole box (hard rule 4). Added after the port.
+  if (bl.length && privateKey) {
+    out.items.push([
+      "fail",
+      "Private key found",
+      "This box has a private key as well as a certificate, so nothing in it was checked. Delete the key and keep only the certificate. Never share your private key with anyone.",
+    ]);
+    return out;
+  }
   if (!bl.length) {
     const hasBegin = t.includes("-----BEGIN"),
-      key = /PRIVATE KEY/.test(t);
+      key = /PRIVATE KEY/.test(t) || !!privateKey;
     out.items.push([
       "fail",
       "Not a PEM certificate",

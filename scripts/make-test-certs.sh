@@ -64,5 +64,9 @@ leaf leaf_long   "$ORG"                               2.23.140.1.2.2 2500
 leaf leaf_short  "$ORG"                               2.23.140.1.2.2 365 "" 1024
 openssl req -x509 -newkey rsa:2048 -nodes -keyout ss.key -out leaf_selfsigned.crt -days 365 -subj "$ORG" 2>/dev/null
 
+# The same certificate in binary DER form, and bundled with its key as a .p12 (which must be refused).
+openssl x509 -in leaf_ok.crt -outform DER -out leaf_ok.der
+openssl pkcs12 -export -in leaf_ok.crt -inkey leaf_ok.key -out leaf_ok.p12 -passout pass:test-only 2>/dev/null
+
 rm -f ./*.csr ./*.ext ./*.srl ./*.cnf
 echo "Test certificates written to $OUT"

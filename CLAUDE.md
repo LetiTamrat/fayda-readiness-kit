@@ -147,7 +147,7 @@ Work one phase at a time. At the end of each phase: run all tests, update the st
 - Move checklist items into `packages/checklist` as typed data, with a `appliesTo` field (gov, ngo, all) and a `longLead` flag.
 - Add ESLint, Prettier and a GitHub Actions workflow that runs tests.
 - **Done when:** `npm test` passes from the root and CI is green.
-- **Status (8 December 2026):** done locally. 42 tests pass. The CI workflow has not run on GitHub yet because the repo has no remote.
+- **Status (8 December 2026):** done. 42 tests pass locally and CI is green on GitHub.
 
 ### Phase 1: Rebuild parts 1 and 2 in the web app
 - Recreate the prototype's checklist and certificate pre-check in `apps/web`, matching its behaviour and design.

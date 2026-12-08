@@ -17,7 +17,7 @@
   ],
   "scripts": {
     "build": "tsc -b",
-    "test": "node --test test/run-cases.mjs test/extra-cases.mjs test/parity.mjs"
+    "test": "node --test test/run-cases.mjs test/extra-cases.mjs test/parity.mjs test/private-keys.test.mjs"
   },
   "dependencies": {
     "@peculiar/x509": "1.12.3"
