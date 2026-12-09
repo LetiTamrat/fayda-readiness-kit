@@ -52,7 +52,12 @@ export function PasteBox({ id, label, fileLabel, value, message, onChange, onMes
           onMessage("");
         }}
       />
-      <div className="conv" id={msgId} data-testid={`conv-${id}`} role={keyWarning ? "alert" : undefined}>
+      <div
+        className={keyWarning ? "conv alert" : "conv"}
+        id={msgId}
+        data-testid={`conv-${id}`}
+        role={keyWarning ? "alert" : undefined}
+      >
         {shown}
       </div>
     </div>

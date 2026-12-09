@@ -19,13 +19,18 @@ const P_OPTIONS = [...html.matchAll(/<option( selected)?>([^<]+)<\/option>/g)].m
   selected: !!m[1],
 }));
 
+// Deliberate wording changes since the prototype. Anything else must match exactly.
+const CHANGED_DETAIL = {
+  pre: "Use step 2 to test the whole chain before you submit.", // the web app calls its tabs steps
+};
+
 test("matches the prototype item for item", () => {
   assert.equal(ITEMS.length, P_ITEMS.length);
   P_ITEMS.forEach((p, n) => {
     const i = ITEMS[n];
     assert.equal(i.id, p.id);
     assert.equal(i.title, p.t);
-    assert.equal(i.detail, p.d);
+    assert.equal(i.detail, CHANGED_DETAIL[i.id] ?? p.d);
     assert.equal(GROUPS.find((g) => g.id === i.group).title, P_GROUPS[p.g]);
     assert.equal(i.appliesTo, p.ap ?? "all");
     assert.equal(i.longLead, !!p.lead, `longLead of ${i.id}`);

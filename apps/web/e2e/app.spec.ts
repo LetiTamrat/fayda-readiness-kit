@@ -65,7 +65,11 @@ test.describe("page", () => {
   test("every tap target is at least 44px", async ({ page }) => {
     const small = async () =>
       page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>("a, button, select, input[type=text], textarea, label.filebtn")]
+        [
+          ...document.querySelectorAll<HTMLElement>(
+            "a, button, select, input[type=text], textarea, label.filebtn, summary",
+          ),
+        ]
           .filter((el) => el.offsetParent !== null && !el.closest("p, li")) // inline links in sentences are exempt
           .map((el) => ({ el: el.id || el.textContent?.trim().slice(0, 30), r: el.getBoundingClientRect() }))
           .filter(({ r }) => r.height < 44 || r.width < 44)
@@ -80,13 +84,13 @@ test.describe("page", () => {
     // Tab to the first status control and set it with the keyboard.
     for (let i = 0; i < 40; i++) {
       await page.keyboard.press("Tab");
-      if (await page.evaluate(() => document.activeElement?.textContent === "Ready")) break;
+      if (await page.evaluate(() => document.activeElement?.getAttribute("data-v") === "yes")) break;
     }
     const focused = page.locator(":focus");
-    await expect(focused).toHaveText("Ready");
+    await expect(focused).toHaveAccessibleName("Ready");
     expect(await focused.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
     await page.keyboard.press("Enter");
-    await expect(count(page)).toHaveText("1/18");
+    await expect(count(page)).toHaveText("1 of 18 ready");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Space");
     await expect(
@@ -105,7 +109,7 @@ test.describe("page", () => {
 
   test("dark mode uses the dark background", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(14, 14, 14)");
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(21, 20, 18)");
   });
 
   test("uses the self-hosted Archivo font", async ({ page }) => {
@@ -117,41 +121,41 @@ test.describe("page", () => {
 test.describe("readiness checklist", () => {
   test("defaults to Private Company with 18 items and long-lead badges", async ({ page }) => {
     await expect(page.getByLabel("Your organisation type")).toHaveValue("Private Company");
-    await expect(count(page)).toHaveText("0/18");
+    await expect(count(page)).toHaveText("0 of 18 ready");
     await expect(page.locator(".row")).toHaveCount(18);
     await expect(page.locator(".lead")).toHaveCount(2);
     await expect(page.locator("#first li")).toHaveText([
       "INSA security clearance certificate",
       "OV SSL certificate from a trusted certificate authority",
     ]);
-    await expect(page.locator("#countlbl")).toHaveText("items ready");
+    await expect(page.locator("#countlbl")).toHaveText("18 still to do.");
   });
 
   test("government types get 15 items with the legislation number", async ({ page }) => {
     await page.getByLabel("Your organisation type").selectOption("State Owned Enterprise");
-    await expect(count(page)).toHaveText("0/15");
+    await expect(count(page)).toHaveText("0 of 15 ready");
     await expect(page.getByRole("heading", { name: "Establishment legislation number" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Commercial registration" })).toHaveCount(0);
   });
 
   test("financial institutions see the NBE note", async ({ page }) => {
-    await expect(page.locator(".note", { hasText: "NBE-licensed" })).toHaveCount(0);
+    await expect(page.locator(".callout", { hasText: "NBE-licensed" })).toHaveCount(0);
     await page.getByLabel("Your organisation type").selectOption("Financial Institution");
-    await expect(page.locator(".note", { hasText: "NBE-licensed" })).toBeVisible();
+    await expect(page.locator(".callout", { hasText: "NBE-licensed" })).toBeVisible();
   });
 
   test("status buttons update the count, bar, lists, and survive a reload", async ({ page }) => {
     await group(page, "INSA security clearance certificate").getByRole("button", { name: "In progress" }).click();
     await expect(page.locator("#first li").first()).toHaveText("INSA security clearance certificate (in progress)");
     await group(page, "Organisation email").getByRole("button", { name: "Ready" }).click();
-    await expect(count(page)).toHaveText("1/18");
+    await expect(count(page)).toHaveText("1 of 18 ready");
     await expect(page.locator("#todo")).not.toContainText("Organisation email");
     expect(parseFloat(await page.locator("#barfill").evaluate((el) => (el as HTMLElement).style.width))).toBeCloseTo(
       (1 / 18) * 100,
       3,
     );
     await page.reload();
-    await expect(count(page)).toHaveText("1/18");
+    await expect(count(page)).toHaveText("1 of 18 ready");
     await expect(
       group(page, "INSA security clearance certificate").getByRole("button", { name: "In progress" }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -159,7 +163,7 @@ test.describe("readiness checklist", () => {
 
   test("all ready shows the register message", async ({ page }) => {
     for (const b of await page.locator('.seg button[data-v="yes"]').all()) await b.click();
-    await expect(count(page)).toHaveText("18/18");
+    await expect(count(page)).toHaveText("18 of 18 ready");
     await expect(page.locator("#countlbl")).toHaveText("Everything is ready. You can register.");
     await expect(page.locator("#first")).toHaveText("Long-lead items are ready.");
     await expect(page.locator("#todo")).toHaveText("Nothing else.");
@@ -168,7 +172,7 @@ test.describe("readiness checklist", () => {
   test("reset clears progress", async ({ page }) => {
     await group(page, "Tax ID").getByRole("button", { name: "Ready" }).click();
     await page.getByRole("button", { name: "Reset" }).click();
-    await expect(count(page)).toHaveText("0/18");
+    await expect(count(page)).toHaveText("0 of 18 ready");
     await expect(page.locator("#copymsg")).toHaveText("Checklist cleared.");
   });
 
@@ -196,7 +200,7 @@ test.describe("readiness checklist", () => {
   test("print view shows statuses as words and hides controls", async ({ page }) => {
     await group(page, "Tax ID").getByRole("button", { name: "Ready" }).click();
     await page.emulateMedia({ media: "print" });
-    await expect(page.locator("nav.tabs")).toBeHidden();
+    await expect(page.locator("nav.steps")).toBeHidden();
     await expect(page.locator(".seg").first()).toBeHidden();
     await expect(page.locator("#copy")).toBeHidden();
     await expect(page.locator('.row[data-item="tin"] .pstatus')).toHaveText("Ready");
@@ -228,7 +232,9 @@ test.describe("certificate pre-check", () => {
     await expect(page.locator("#org")).toHaveValue("Example Trading PLC");
     await expect(page.locator("dl.facts")).toContainText("Example Trading PLC");
     await expect(page.locator("dl.facts")).toContainText("OV");
-    await expect(page.locator("#results .res h3")).toHaveText(["Partner/Leaf", "Intermediate", "Root CA", "Chain"]);
+    await expect(page.locator('#results .res[data-kind="pass"] summary')).toHaveText("14 checks passed");
+    await expect(page.locator('#results .res[data-kind="pass"]')).toHaveAttribute("open");
+    await expect(page.locator("#results .res h4")).toHaveText(["Partner/Leaf", "Intermediate", "Root CA", "Chain"]);
     await expect(page.locator('#results .it[data-status="fail"]')).toHaveCount(0);
   });
 
@@ -236,7 +242,10 @@ test.describe("certificate pre-check", () => {
     await page.getByRole("button", { name: "Try sample: problems" }).click();
     const num = page.locator("#verdict .num");
     await expect(num).toHaveClass(/bad/);
-    expect(await num.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(228, 0, 43)");
+    await expect(page.locator("#verdict")).toHaveClass(/tone-bad/);
+    expect(await num.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(179, 38, 30)");
+    await expect(page.locator('#results .res[data-kind="fail"] h3')).toHaveText(/^Problems to fix \(\d+\)$/);
+    await expect(page.locator('#results .res[data-kind="pass"]')).not.toHaveAttribute("open");
     await expect(page.locator("#verdict")).toContainText("to fix before you submit");
     await expect(page.locator("#results")).toContainText("Domain Validated (DV) only");
     await expect(page.locator("#results")).toContainText("buy an OV certificate");

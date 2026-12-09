@@ -1,6 +1,6 @@
 # apps/web
 
-The readiness checklist (part 1) and certificate pre-check (part 2), rebuilt from `prototype/index.html` in React, Vite and TypeScript. Independent prototype for the KAMA 2026 challenge, not an official FaydaVerse tool.
+The readiness checklist (part 1) and certificate pre-check (part 2), rebuilt from `prototype/index.html` in React, Vite and TypeScript, with a calmer design than the prototype. Independent prototype for the KAMA 2026 challenge, not an official FaydaVerse tool.
 
 ## Run it
 
@@ -23,10 +23,15 @@ npm run e2e        # end-to-end tests at 390px and 1280px (uses your installed G
 
 ## Differences from the prototype
 
-Everything in the prototype works the same way. These changes are deliberate:
+Everything in the prototype still works. These changes are deliberate:
 
 | Change | Why |
 | --- | --- |
+| New calm design: off-white cards, coffee-brown actions, soft status colours, normal-width type | The owner found the prototype's black-and-red "brutalist" look hard on the eyes and confusing |
+| Tabs are now "1 Get ready" and "2 Check certificates"; the checklist says "Use step 2" | Makes the order obvious |
+| Checklist status control: ○ Not started, ◐ In progress, ✓ Ready, with only the chosen one tinted | Every row used to show a solid black "Not started" button, which read as an alarm |
+| Progress shows "1 of 18 ready"; the rest of the to-do list folds away | The long dot-separated list was hard to read |
+| Pre-check results: problems first with their fixes, then things to confirm, then passed checks folded away | The answer you need comes first |
 | New "Download as .txt" and "Print checklist" buttons, with print styles | Phase 1 asks for an export and a print-friendly view |
 | A box holding a private key next to a certificate is refused ("Private key found") | Hard rule 4. The prototype ignored the key |
 | A pasted private key (PEM or JWK) gets a warning as soon as it is pasted | Hard rule 4 |
@@ -34,6 +39,7 @@ Everything in the prototype works the same way. These changes are deliberate:
 | Status buttons are 44px tall (were 40px) | 44px minimum tap target |
 | Result icons have screen-reader text ("Problem:", "To confirm:", "Pass:") | The prototype's `aria-label` on a plain `span` is not read out reliably |
 | The explanation under the "?" comes back after Clear | The prototype dropped it after Clear |
+| Colours are our own, not Fayda's | Hard rule 1: the page must not look like the real portal |
 | No "library did not load" message | The library is bundled, so it cannot fail to load separately |
 | Font and certificate library are served from the site itself | No third-party requests; needed for the strict security policy |
 

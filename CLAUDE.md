@@ -189,8 +189,8 @@ Work one phase at a time. At the end of each phase: run all tests, update the st
 
 ## Design and writing conventions
 
-- **Look:** "Swiss timetable". White background, black ink, signal red `#e4002b` only for problems, one grey. Dark mode: `#0e0e0e` background. Font: Archivo (wide, weight 800 for headings and big numbers). Thick black top rule, strict left edge, large hanging numbers. See `prototype/template.html` for the exact tokens.
-- **Status icons:** pass = black filled tick, warn = grey outlined "!", fail = red filled cross.
+- **Look:** calm and plain (changed from the prototype's "Swiss timetable" on 9 December 2026, at the owner's request). Warm off-white background, white cards with a hairline border and 10px corners, coffee-brown (`#6f4325`) for actions and the current step, soft green, amber and red only for status. Font: Archivo at normal width, 600 to 700 for headings. No gradients, glass effects, heavy shadows or emoji. The palette deliberately avoids Fayda's own colours (navy `#0a2e4a`, teal `#1a5a6a`, mint `#47f4c7`), per hard rule 1. Tokens, light and dark, are in `apps/web/src/styles.css`, and `contrast.test.ts` checks every text colour meets WCAG AA.
+- **Status icons:** pass = green tick on a soft green circle, warn = amber outlined "!", fail = red filled cross. Checklist statuses: ○ Not started, ◐ In progress, ✓ Ready. Shape always carries the meaning as well as colour.
 - **Accessibility:** 44 px minimum tap targets, visible focus outline, works with keyboard only, colour is never the only signal.
 - **Writing:** British spelling (organisation, licence). Plain, short sentences. **Never use em dashes** in any user-facing text or docs. Error messages say what is wrong and exactly how to fix it.
 - **Mobile first:** most users will be on a phone or a narrow window. Test at 390 px.

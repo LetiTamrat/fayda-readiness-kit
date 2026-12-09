@@ -132,7 +132,7 @@ export const ITEMS: readonly ChecklistItem[] = [
     id: "pre",
     group: "certificates",
     title: "Certificates pass the pre-check",
-    detail: "Use tab 2 to test the whole chain before you submit.",
+    detail: "Use step 2 to test the whole chain before you submit.",
     appliesTo: "all",
     longLead: false,
     link: { href: "#certificates", label: "Open the pre-check" },

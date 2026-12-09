@@ -11,6 +11,9 @@ import {
 } from "@fayda-kit/checklist";
 import { exportFileName, loadState, saveState, type ChecklistState } from "./state";
 
+/** Shape and colour both carry the status, so colour is never the only signal. */
+const SYMBOL: Record<ItemStatus, string> = { no: "○", prog: "◐", yes: "✓" };
+
 export function ChecklistView({ hidden }: { hidden: boolean }) {
   const [s, setS] = useState<ChecklistState>(() => loadState());
   const [msg, setMsg] = useState("");
@@ -23,6 +26,7 @@ export function ChecklistView({ hidden }: { hidden: boolean }) {
   const first = its.filter((i) => i.longLead && s.st[i.id] !== "yes");
   const rest = its.filter((i) => !i.longLead && s.st[i.id] !== "yes");
   const note = ORG_TYPES.find((t) => t.label === s.type)?.note;
+  const allReady = ready.length === n;
 
   const setStatus = (id: string, v: ItemStatus) => setS((p) => ({ ...p, st: { ...p.st, [id]: v } }));
 
@@ -51,84 +55,84 @@ export function ChecklistView({ hidden }: { hidden: boolean }) {
   }
 
   return (
-    <section className="view band" id="v-checklist" aria-labelledby="t-checklist" hidden={hidden}>
-      <p className="printonly small">
+    <section className="view wrap" id="v-checklist" aria-labelledby="t-checklist" hidden={hidden}>
+      <p className="printonly muted">
         Printed {new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
         Organisation type: {s.type}.
       </p>
       <div className="grid cl">
-        <div>
-          <label className="f noprint" htmlFor="otype">
-            Your organisation type
-          </label>
-          <select
-            id="otype"
-            className="noprint"
-            value={s.type}
-            onChange={(e) => setS((p) => ({ ...p, type: e.target.value }))}
-          >
-            <optgroup label="Government entity">
-              {ORG_TYPES.filter((t) => t.kind === "gov").map((t) => (
-                <option key={t.label}>{t.label}</option>
-              ))}
-            </optgroup>
-            <optgroup label="Non-government entity">
-              {ORG_TYPES.filter((t) => t.kind === "ngo").map((t) => (
-                <option key={t.label}>{t.label}</option>
-              ))}
-            </optgroup>
-          </select>
-          {note && <p className="note">{note}</p>}
-          <div id="list">
-            {GROUPS.map((g) => {
-              const rows = its.filter((i) => i.group === g.id);
-              if (!rows.length) return null;
-              return (
-                <div className="grp" key={g.id}>
-                  <h2>{g.title}</h2>
-                  {rows.map((i) => {
-                    const v = statusOf(s.st, i.id);
-                    return (
-                      <div className="row" key={i.id} data-item={i.id}>
-                        <div>
-                          <h3>
-                            {i.title}
-                            {i.longLead && <span className="lead">Long lead time</span>}
-                          </h3>
-                          {i.detail && (
-                            <p>
-                              {i.detail}
-                              {i.link && (
-                                <>
-                                  {" "}
-                                  <a href={i.link.href}>{i.link.label}</a>
-                                </>
-                              )}
-                            </p>
-                          )}
-                        </div>
-                        <div className="seg" role="group" aria-label={i.title}>
-                          {STATUS_ORDER.map((k) => (
-                            <button
-                              type="button"
-                              key={k}
-                              data-v={k}
-                              aria-pressed={v === k}
-                              onClick={() => setStatus(i.id, k)}
-                            >
-                              {STATUS_LABELS[k]}
-                            </button>
-                          ))}
-                        </div>
-                        <span className="pstatus">{STATUS_LABELS[v]}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
+        <div className="stack">
+          <div className="card noprint">
+            <label className="f" htmlFor="otype">
+              Your organisation type
+            </label>
+            <select id="otype" value={s.type} onChange={(e) => setS((p) => ({ ...p, type: e.target.value }))}>
+              <optgroup label="Government entity">
+                {ORG_TYPES.filter((t) => t.kind === "gov").map((t) => (
+                  <option key={t.label}>{t.label}</option>
+                ))}
+              </optgroup>
+              <optgroup label="Non-government entity">
+                {ORG_TYPES.filter((t) => t.kind === "ngo").map((t) => (
+                  <option key={t.label}>{t.label}</option>
+                ))}
+              </optgroup>
+            </select>
+            {note && <p className="callout">{note}</p>}
           </div>
-          <div className="after">
+
+          {GROUPS.map((g) => {
+            const rows = its.filter((i) => i.group === g.id);
+            if (!rows.length) return null;
+            return (
+              <div className="card grp" key={g.id}>
+                <h2>{g.title}</h2>
+                {rows.map((i) => {
+                  const v = statusOf(s.st, i.id);
+                  return (
+                    <div className={v === "yes" ? "row done" : "row"} key={i.id} data-item={i.id}>
+                      <div>
+                        <h3>
+                          {i.title}
+                          {i.longLead && <span className="lead">Long lead time</span>}
+                        </h3>
+                        {i.detail && (
+                          <p>
+                            {i.detail}
+                            {i.link && (
+                              <>
+                                {" "}
+                                <a href={i.link.href}>{i.link.label}</a>
+                              </>
+                            )}
+                          </p>
+                        )}
+                      </div>
+                      <div className="seg" role="group" aria-label={i.title}>
+                        {STATUS_ORDER.map((k) => (
+                          <button
+                            type="button"
+                            key={k}
+                            data-v={k}
+                            aria-pressed={v === k}
+                            onClick={() => setStatus(i.id, k)}
+                          >
+                            <span className="sym" aria-hidden="true">
+                              {SYMBOL[k]}
+                            </span>
+                            {STATUS_LABELS[k]}
+                          </button>
+                        ))}
+                      </div>
+                      <span className="pstatus">{STATUS_LABELS[v]}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+
+          <div className="card after">
             <h2>After you submit</h2>
             <ol>
               <li>
@@ -144,17 +148,19 @@ export function ChecklistView({ hidden }: { hidden: boolean }) {
             </ol>
           </div>
         </div>
-        <aside className="sum" aria-live="polite">
-          <div className="num" id="count">
-            {ready.length}
-            <small>/{n}</small>
-          </div>
+
+        <aside className="card sum side" aria-live="polite">
+          <h2>Your progress</h2>
+          <p id="count">
+            <span className="big">{ready.length}</span> of {n} ready
+          </p>
           <div className="bar">
             <i id="barfill" style={{ width: `${(ready.length / n) * 100}%` }} />
           </div>
-          <div className="small" id="countlbl">
-            {ready.length === n ? "Everything is ready. You can register." : "items ready"}
-          </div>
+          <p className="muted" id="countlbl">
+            {allReady ? "Everything is ready. You can register." : `${n - ready.length} still to do.`}
+          </p>
+
           <h3>Start these first</h3>
           <ul id="first">
             {first.length ? (
@@ -168,23 +174,33 @@ export function ChecklistView({ hidden }: { hidden: boolean }) {
               <li>Long-lead items are ready.</li>
             )}
           </ul>
-          <h3>Still to do</h3>
-          <p className="small" id="todo" style={{ margin: 0 }}>
-            {rest.length ? rest.map((i) => i.title).join(" · ") : "Nothing else."}
-          </p>
+
+          {rest.length ? (
+            <details>
+              <summary>Everything else still to do ({rest.length})</summary>
+              <ul id="todo">
+                {rest.map((i) => (
+                  <li key={i.id}>{i.title}</li>
+                ))}
+              </ul>
+            </details>
+          ) : (
+            <p id="todo">Nothing else.</p>
+          )}
+
           <div className="btnrow noprint">
             <button type="button" className="btn" id="copy" onClick={copy}>
               Copy summary
             </button>
-            <button type="button" className="btn alt" id="download" onClick={download}>
+            <button type="button" className="btn secondary" id="download" onClick={download}>
               Download as .txt
             </button>
-            <button type="button" className="btn alt" id="print" onClick={() => window.print()}>
+            <button type="button" className="btn secondary" id="print" onClick={() => window.print()}>
               Print checklist
             </button>
             <button
               type="button"
-              className="btn alt"
+              className="btn quiet"
               id="reset"
               onClick={() => {
                 setS((p) => ({ ...p, st: {} }));
@@ -194,7 +210,7 @@ export function ChecklistView({ hidden }: { hidden: boolean }) {
               Reset
             </button>
           </div>
-          <p className="small noprint" id="copymsg" role="status">
+          <p className="noprint" id="copymsg" role="status">
             {msg}
           </p>
           {copyText !== null && (

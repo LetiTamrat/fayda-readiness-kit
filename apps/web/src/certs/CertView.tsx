@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { check, type CheckResult } from "@fayda-kit/cert-check";
+import { check, type CheckItem, type CheckResult } from "@fayda-kit/cert-check";
 import { PasteBox } from "./PasteBox";
 import { verdictText } from "./verdict";
 import { SAMPLE_DV, SAMPLE_INTER, SAMPLE_OK, SAMPLE_ROOT } from "./samples";
@@ -10,6 +10,74 @@ const EMPTY: Boxes = { leaf: "", inter: "", root: "" };
 const ICON = { pass: "✓", warn: "!", fail: "✕" } as const;
 const SR = { pass: "Pass: ", warn: "To confirm: ", fail: "Problem: " } as const;
 
+interface Row {
+  group: string;
+  item: CheckItem;
+}
+
+function ResultItem({ group, item: [st, title, detail], showGroup }: Row & { showGroup: boolean }) {
+  return (
+    <div className="it" data-status={st}>
+      <span className={`ic ${st}`} aria-hidden="true">
+        {ICON[st]}
+      </span>
+      <div>
+        {showGroup && <span className="where">{group}</span>}
+        <b>
+          <span className="sr">{SR[st]}</span>
+          {title}
+        </b>
+        {detail && <span className="d">{detail}</span>}
+      </div>
+    </div>
+  );
+}
+
+function Results({ result }: { result: CheckResult }) {
+  const rows: Row[] = result.groups.flatMap((g) => g.items.map((item) => ({ group: g.label, item })));
+  const fails = rows.filter((r) => r.item[0] === "fail");
+  const warns = rows.filter((r) => r.item[0] === "warn");
+  const passGroups = result.groups
+    .map((g) => ({ label: g.label, items: g.items.filter((i) => i[0] === "pass") }))
+    .filter((g) => g.items.length);
+  const passCount = passGroups.reduce((n, g) => n + g.items.length, 0);
+  return (
+    <>
+      {fails.length > 0 && (
+        <section className="card res" data-kind="fail">
+          <h3>Problems to fix ({fails.length})</h3>
+          {fails.map((r, n) => (
+            <ResultItem key={n} {...r} showGroup />
+          ))}
+        </section>
+      )}
+      {warns.length > 0 && (
+        <section className="card res" data-kind="warn">
+          <h3>To confirm ({warns.length})</h3>
+          {warns.map((r, n) => (
+            <ResultItem key={n} {...r} showGroup />
+          ))}
+        </section>
+      )}
+      {passCount > 0 && (
+        <details className="card res" data-kind="pass" open={fails.length + warns.length === 0}>
+          <summary>
+            {passCount} {passCount === 1 ? "check" : "checks"} passed
+          </summary>
+          {passGroups.map((g) => (
+            <div key={g.label}>
+              <h4>{g.label}</h4>
+              {g.items.map((item, n) => (
+                <ResultItem key={n} group={g.label} item={item} showGroup={false} />
+              ))}
+            </div>
+          ))}
+        </details>
+      )}
+    </>
+  );
+}
+
 export function CertView({ hidden }: { hidden: boolean }) {
   const [org, setOrg] = useState("");
   const [boxes, setBoxes] = useState<Boxes>(EMPTY);
@@ -18,7 +86,7 @@ export function CertView({ hidden }: { hidden: boolean }) {
   const verdictRef = useRef<HTMLDivElement>(null);
   const runId = useRef(0);
 
-  // On narrow screens the verdict is below the boxes, so bring it into view after a check.
+  // On narrow screens the result card is below the boxes, so bring it into view after a check.
   useEffect(() => {
     if (typeof state === "object" && window.matchMedia("(max-width:900px)").matches)
       verdictRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -47,11 +115,11 @@ export function CertView({ hidden }: { hidden: boolean }) {
     setState("idle");
   }
 
-  const box = (id: BoxId, label: string, fileLabel: string) => (
+  const box = (id: BoxId, label: string) => (
     <PasteBox
       id={id}
       label={label}
-      fileLabel={fileLabel}
+      fileLabel="Load file"
       value={boxes[id]}
       message={msgs[id]}
       onChange={(v) => setBoxes((b) => ({ ...b, [id]: v }))}
@@ -64,9 +132,9 @@ export function CertView({ hidden }: { hidden: boolean }) {
   const L = result?.info.leaf;
 
   return (
-    <section className="view band" id="v-certificates" aria-labelledby="t-certificates" hidden={hidden}>
+    <section className="view wrap" id="v-certificates" aria-labelledby="t-certificates" hidden={hidden}>
       <div className="grid ce">
-        <div>
+        <div className="card">
           <label className="f" htmlFor="org">
             Organisation name, exactly as you will type it in the portal
           </label>
@@ -79,41 +147,48 @@ export function CertView({ hidden }: { hidden: boolean }) {
             onChange={(e) => setOrg(e.target.value)}
           />
           <div className="pastes">
-            {box("leaf", "Partner/Leaf certificate (OV SSL) *", "Load .crt / .cer file")}
-            {box("inter", "Intermediate certificate (optional)", "Load file")}
-            {box("root", "Root CA certificate *", "Load file")}
+            {box("leaf", "Partner/Leaf certificate (OV SSL), required")}
+            {box("inter", "Intermediate certificate, optional")}
+            {box("root", "Root CA certificate, required")}
           </div>
           <div className="actions">
             <button type="button" className="btn" id="run" onClick={() => void run()}>
               Check certificates
             </button>
-            <button type="button" className="btn alt" id="s-ok" onClick={() => fill("Example Trading PLC", SAMPLE_OK)}>
+            <button
+              type="button"
+              className="btn secondary"
+              id="s-ok"
+              onClick={() => fill("Example Trading PLC", SAMPLE_OK)}
+            >
               Try sample: valid
             </button>
             <button
               type="button"
-              className="btn alt"
+              className="btn secondary"
               id="s-bad"
               onClick={() => fill("Example Trading P.L.C.", SAMPLE_DV)}
             >
               Try sample: problems
             </button>
-            <button type="button" className="btn alt" id="clear" onClick={clear}>
+            <button type="button" className="btn quiet" id="clear" onClick={clear}>
               Clear
             </button>
           </div>
-          <p className="note">
+          <p className="privacy">
             Everything runs in your browser. Nothing is uploaded. Certificates are public, but never paste a private key
             here or anywhere else.
           </p>
         </div>
-        <aside className="sum" aria-live="polite">
-          <div className="verdict" id="verdict" ref={verdictRef} tabIndex={-1}>
+
+        <aside className="side stack" aria-live="polite">
+          <div className={`card verdict${v ? ` tone-${v.tone}` : ""}`} id="verdict" ref={verdictRef} tabIndex={-1}>
             {state === "idle" && (
               <>
-                <div className="num">?</div>
-                <p>Paste your certificates and press Check.</p>
-                <p className="small">
+                <p className="vhead">
+                  <span className="num">?</span>Paste your certificates and press Check.
+                </p>
+                <p className="muted">
                   The portal&apos;s own validator only checks the format. This also checks OV type, the exact
                   organisation name, version 3, expiry, key strength and that each certificate is really signed by the
                   next.
@@ -121,55 +196,40 @@ export function CertView({ hidden }: { hidden: boolean }) {
               </>
             )}
             {state === "checking" && (
-              <>
-                <div className="num">…</div>
-                <p>Checking</p>
-              </>
+              <p className="vhead">
+                <span className="num">…</span>Checking
+              </p>
             )}
             {v && (
-              <>
-                <div className={v.bad ? "num bad" : "num"}>{v.num}</div>
-                <p>{v.text}</p>
-              </>
+              <p className="vhead">
+                <span className={v.tone === "bad" ? "num bad" : "num"}>{v.num}</span>
+                {v.text}
+              </p>
             )}
           </div>
           {L && (
-            <dl className="facts">
-              <dt>Organisation (O)</dt>
-              <dd>{L.o || "none"}</dd>
-              <dt>Common name</dt>
-              <dd>{L.cn || "none"}</dd>
-              <dt>Validation type</dt>
-              <dd>{L.type}</dd>
-              <dt>Valid</dt>
-              <dd>
-                {L.from} to {L.to}
-              </dd>
-              <dt>Issued by</dt>
-              <dd>{L.issuer}</dd>
-            </dl>
+            <div className="card facts-card">
+              <h2>Partner certificate</h2>
+              <dl className="facts">
+                <dt>Organisation (O)</dt>
+                <dd>{L.o || "none"}</dd>
+                <dt>Common name</dt>
+                <dd>{L.cn || "none"}</dd>
+                <dt>Validation type</dt>
+                <dd>{L.type}</dd>
+                <dt>Valid</dt>
+                <dd>
+                  {L.from} to {L.to}
+                </dd>
+                <dt>Issued by</dt>
+                <dd>{L.issuer}</dd>
+              </dl>
+            </div>
           )}
         </aside>
+
         <div id="results" className="ra">
-          {result?.groups.map((g) => (
-            <div className="res" key={g.label}>
-              <h3>{g.label}</h3>
-              {g.items.map(([st, title, detail], n) => (
-                <div className="it" key={n} data-status={st}>
-                  <span className={`ic ${st}`} aria-hidden="true">
-                    {ICON[st]}
-                  </span>
-                  <div>
-                    <b>
-                      <span className="sr">{SR[st]}</span>
-                      {title}
-                    </b>
-                    {detail && <span className="d">{detail}</span>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ))}
+          {result && <Results result={result} />}
         </div>
       </div>
     </section>
